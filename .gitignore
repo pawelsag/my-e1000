@@ -1,0 +1,6 @@
+*.o
+*.ko
+
+*.ko
+*.cpio.gz
+.*.cmd

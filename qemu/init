@@ -1,0 +1,35 @@
+#!/bin/busybox sh
+
+export PATH=/bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || mount -t tmpfs tmpfs /dev
+mknod -m 600 /dev/console c 5 1 2>/dev/null
+mknod -m 666 /dev/null c 1 3 2>/dev/null
+
+echo "e1000-my QEMU test environment"
+echo "Kernel: $(uname -r)"
+echo
+
+echo "Loading e1000_my.ko (stock e1000 is blacklisted)..."
+if /loadmod /e1000_my.ko; then
+	echo "Module loaded."
+else
+	echo "Module load failed."
+fi
+
+echo
+echo "--- dmesg (e1000) ---"
+dmesg | grep -i e1000 || true
+
+echo
+echo "--- network interfaces ---"
+ip link 2>/dev/null || true
+
+echo
+echo "Shell ready. Try: dmesg | tail; ip link; ping -c1 10.0.2.2"
+echo "Exit QEMU with: poweroff -f  (or Ctrl-a x if -nographic)"
+echo
+
+exec /bin/busybox sh
